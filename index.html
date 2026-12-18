@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сөз қоржыны</title>
+<meta name="claude:search" content="Сөз қоржыны is a flashcard app for learning English words, with all buttons in Kazakh. It works like Anki: each card shows a picture and an English word, reads it aloud, then reveals the pronunciation in Kazakh letters, the Kazakh and Russian meaning and an example sentence, and schedules the next review by how well it was remembered. It has ready decks for greetings, family, food, the airport and numbers, and a form for adding your own words with a photo. Spaced repetition, vocabulary trainer, English for Kazakh speakers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;800&family=Geologica:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: one phone-width column. A sky-blue "today" panel with the golden sun carries the colour; cards are quiet paper. English headwords in a slab serif, everything Kazakh in a sans. */
+:root{--bg:#EEF6F8;--surface:#FFFFFF;--ink:#0F2B33;--muted:#54707A;--line:#CDE0E6;--sky:#007C99;--sky-ink:#FFFFFF;--gold:#FFC83D;--gold-ink:#3A2A00;--again:#B93A26;--hard:#946100;--good:#22794A;--easy:#1F6FB5;--font-ui:"Geologica","Noto Sans","Roboto",system-ui,sans-serif;--font-word:"Bitter","Noto Serif",Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0A1C22;--surface:#12303A;--ink:#E6F3F6;--muted:#9DB8BF;--line:#27525F;--sky:#0E6F85;--gold:#FFCB45;--again:#C9523B;--hard:#A8720F;--good:#2B8A58;--easy:#327FC2}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0A1C22;--surface:#12303A;--ink:#E6F3F6;--muted:#9DB8BF;--line:#27525F;--sky:#0E6F85;--gold:#FFCB45;--again:#C9523B;--hard:#A8720F;--good:#2B8A58;--easy:#327FC2}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 var(--font-ui)}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;padding:0 16px 40px}
+h1,h2{text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;align-items:center;gap:8px;padding:14px 0 12px}
+.brand{flex:1;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.icon{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center}
+.icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.textbtn{min-height:48px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:16px;font-weight:500}
+</style>
+<header class="top">
+  <button class="icon" id="back" hidden aria-label="Артқа"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1 class="brand">Сөз қоржыны</h1>
+  <button class="textbtn" id="open-settings">Баптаулар</button>
+</header>
+
+<main>
+
+<!-- ============ Home ============ -->
+<style>
+.today{position:relative;overflow:hidden;background:var(--sky);color:var(--sky-ink);border-radius:22px;padding:22px 20px 20px}
+.sun{position:absolute;right:-52px;top:-52px;width:210px;height:210px;border-radius:50%;background:repeating-conic-gradient(var(--gold) 0 5deg,transparent 5deg 11.25deg);-webkit-mask:radial-gradient(circle closest-side,#000 0 36%,transparent 37% 43%,#000 44% 72%,transparent 73%);mask:radial-gradient(circle closest-side,#000 0 36%,transparent 37% 43%,#000 44% 72%,transparent 73%)}
+.sun::after{content:"";position:absolute;inset:32%;border-radius:50%;background:var(--gold)}
+.today p{margin:0;position:relative}
+.today-label{font-size:15px;font-weight:500;opacity:.9;text-transform:uppercase;letter-spacing:.06em}
+.today-num{font-size:64px;line-height:1;font-weight:700;margin-top:10px!important;font-variant-numeric:tabular-nums}
+.today-num .unit{font-size:20px;font-weight:500}
+.today-sub{margin-top:8px!important;font-size:16px;max-width:15em}
+.start{position:relative;margin-top:18px;width:100%;min-height:60px;border:0;border-radius:16px;background:var(--gold);color:var(--gold-ink);font-size:21px;font-weight:700}
+.streak{margin-top:12px!important;font-size:15px;opacity:.95}
+.sec{margin:26px 0 10px;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.decks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.deck{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 14px;min-height:76px}
+.deck-pic{font-size:36px;line-height:1;width:48px;text-align:center;flex:none}
+.deck-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.deck-name{font-size:19px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:500}
+.chip{border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.on-new{border-color:var(--sky);color:var(--sky)}
+.chip.on-due{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.chip.on-ok{border-color:var(--good);color:var(--good)}
+.deck-go{font-size:26px;color:var(--muted);flex:none}
+.ghost{margin-top:16px;width:100%;min-height:56px;border-radius:16px;border:2px dashed var(--line);background:transparent;font-size:18px;font-weight:500}
+</style>
+<section id="v-home">
+  <div class="today">
+    <div class="sun" aria-hidden="true"></div>
+    <p class="today-label">Бүгінгі сабақ</p>
+    <p class="today-num"><span id="t-total">10</span> <span class="unit">карточка</span></p>
+    <p class="today-sub" id="t-sub">Жаңа сөз: 10 · Қайталау: 0</p>
+    <button class="start" id="start-all">Бастау</button>
+    <p class="streak" id="streak" hidden></p>
+  </div>
+  <h2 class="sec">Топтамалар</h2>
+  <ul class="decks" id="decks">
+    <li><button class="deck" data-deck="journey"><span class="deck-pic">🧳</span><span class="deck-main"><span class="deck-name">Journey to Arailym</span><span class="chips"><span class="chip on-new">жаңа 58</span></span></span><span class="deck-go">›</span></button></li>
+    <li><button class="deck" data-deck="greet"><span class="deck-pic">👋</span><span class="deck-main"><span class="deck-name">Сәлемдесу</span><span class="chips"><span class="chip on-new">жаңа 12</span></span></span><span class="deck-go">›</span></button></li>
+    <li><button class="deck" data-deck="family"><span class="deck-pic">👨‍👩‍👧</span><span class="deck-main"><span class="deck-name">Отбасы</span><span class="chips"><span class="chip on-new">жаңа 12</span></span></span><span class="deck-go">›</span></button></li>
+    <li><button class="deck" data-deck="food"><span class="deck-pic">🍎</span><span class="deck-main"><span class="deck-name">Тамақ пен сусын</span><span class="chips"><span class="chip on-new">жаңа 16</span></span></span><span class="deck-go">›</span></button></li>
+    <li><button class="deck" data-deck="air"><span class="deck-pic">✈️</span><span class="deck-main"><span class="deck-name">Әуежай</span><span class="chips"><span class="chip on-new">жаңа 14</span></span></span><span class="deck-go">›</span></button></li>
+    <li><button class="deck" data-deck="num"><span class="deck-pic">🔢</span><span class="deck-main"><span class="deck-name">Сандар</span><span class="chips"><span class="chip on-new">жаңа 10</span></span></span><span class="deck-go">›</span></button></li>
+  </ul>
+  <button class="ghost" id="open-add">+ Өз сөзіңізді қосу</button>
+</section>
+
+<!-- ============ Study ============ -->
+<style>
+.prog{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);margin:2px 2px 10px;font-variant-numeric:tabular-nums}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:22px 18px 20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.pic{font-size:104px;line-height:1.1;min-height:118px;display:grid;place-items:center}
+.pic img{max-width:100%;width:220px;height:170px;object-fit:cover;border-radius:18px;display:block}
+.word{font:800 42px/1.12 var(--font-word);overflow-wrap:anywhere}
+.word.kk{font:700 34px/1.2 var(--font-ui)}
+.say{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 20px;border-radius:999px;border:2px solid var(--sky);background:transparent;color:var(--sky);font-size:18px;font-weight:700}
+.say svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.say.small{min-height:44px;padding:0 14px;font-size:16px}
+.answer{width:100%;border-top:1px dashed var(--line);padding-top:16px;display:flex;flex-direction:column;gap:12px;animation:rise .26s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.a-main{font-size:30px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.a-main.en{font:800 38px/1.12 var(--font-word)}
+.rows{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;font-size:18px;margin:0}
+.rows dt{color:var(--muted);font-size:15px;padding-top:3px}
+.rows dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.rows dd.pron{color:var(--sky);font-weight:700;font-size:21px}
+.ex{background:var(--bg);border-radius:16px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:8px}
+.ex-en{font:600 20px/1.3 var(--font-word);margin:0}
+.ex-kk{margin:0;color:var(--muted);font-size:16px}
+.novoice{margin:10px 0 0;padding:10px 14px;border-radius:14px;border:1px solid var(--hard);font-size:15px}
+.acts{margin-top:14px}
+.big{width:100%;min-height:64px;border:0;border-radius:18px;background:var(--sky);color:var(--sky-ink);font-size:21px;font-weight:700}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rate{min-height:70px;border:0;border-radius:16px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;font-size:17px;font-weight:700}
+.rate small{font-size:13px;font-weight:500;opacity:.92;font-variant-numeric:tabular-nums}
+.r0{background:var(--again)}.r1{background:var(--hard)}.r2{background:var(--good)}.r3{background:var(--easy)}
+.done{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.done-pic{font-size:72px;line-height:1}
+.done h2{font-size:28px}
+.done p{margin:0;color:var(--muted)}
+.plain{min-height:56px;border-radius:16px;border:1px solid var(--line);background:var(--surface);font-size:18px;font-weight:500}
+</style>
+<section id="v-study" hidden>
+  <div class="prog"><span id="p-deck"></span><span id="p-left"></span></div>
+  <div id="study-card">
+    <article class="card">
+      <div class="pic" id="pic"></div>
+      <div class="word" id="word"></div>
+      <button class="say" id="say-word"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>Тыңдау</button>
+      <div class="answer" id="answer" hidden>
+        <div class="a-main" id="a-main"></div>
+        <dl class="rows" id="rows"></dl>
+        <div class="ex" id="ex">
+          <p class="ex-en" id="ex-en"></p>
+          <div><button class="say small" id="say-ex"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg>Сөйлемді тыңдау</button></div>
+          <p class="ex-kk" id="ex-kk"></p>
+        </div>
+      </div>
+    </article>
+    <p class="novoice" id="novoice" hidden>Бұл құрылғыда ағылшынша дауыс табылмады. Телефон баптауларынан «Мәтінді дауыстап оқу» (Text-to-speech) қызметін қосып, ағылшын тілін таңдаңыз.</p>
+    <div class="acts">
+      <button class="big" id="show">Жауапты көрсету</button>
+      <div class="rates" id="rates" hidden>
+        <button class="rate r0" data-q="0">Қайта<small id="i0"></small></button>
+        <button class="rate r1" data-q="1">Қиын<small id="i1"></small></button>
+        <button class="rate r2" data-q="2">Жақсы<small id="i2"></small></button>
+        <button class="rate r3" data-q="3">Оңай<small id="i3"></small></button>
+      </div>
+    </div>
+  </div>
+  <div class="done" id="done" hidden>
+    <div class="done-pic" aria-hidden="true">🎉</div>
+    <h2>Жарайсыз!</h2>
+    <p id="done-text"></p>
+    <button class="big" id="more">Тағы 5 жаңа сөз үйрену</button>
+    <button class="plain" id="go-home">Басты бетке</button>
+  </div>
+</section>
+
+<!-- ============ Add a word ============ -->
+<style>
+.form{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.form h2{font-size:22px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:15px;font-weight:500;color:var(--muted)}
+.f input[type=text],.f select{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:18px;width:100%}
+.f input[type=file]{font-size:15px;max-width:100%}
+.two{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:end}
+.prev{width:96px;height:96px;border-radius:16px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:48px;overflow:hidden}
+.prev img{width:100%;height:100%;object-fit:cover}
+.msg{margin:0;font-size:16px;font-weight:500}
+.msg.err{color:var(--again)}.msg.ok{color:var(--good)}
+.mine{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.mine li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px 12px}
+.mine .m-pic{font-size:30px;width:44px;height:44px;display:grid;place-items:center;flex:none;overflow:hidden;border-radius:10px}
+.mine .m-pic img{width:100%;height:100%;object-fit:cover}
+.mine .m-txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.mine .m-txt b{font-family:var(--font-word);font-size:19px}
+.mine .m-txt span{display:block;color:var(--muted);font-size:15px}
+.del{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--again);font-size:15px;font-weight:500;flex:none}
+</style>
+<section id="v-add" hidden>
+  <form class="form" id="add-form" autocomplete="off">
+    <h2>Өз сөзіңізді қосу</h2>
+    <div class="f"><label for="f-en">Ағылшынша сөз немесе сөйлем</label><input type="text" id="f-en" lang="en" autocapitalize="off" placeholder="umbrella"></div>
+    <div class="f"><label for="f-pron">Оқылуы (қазақ әріптерімен)</label><input type="text" id="f-pron" placeholder="амбрэла"></div>
+    <div class="f"><label for="f-kk">Қазақша аудармасы</label><input type="text" id="f-kk" placeholder="қолшатыр"></div>
+    <div class="f"><label for="f-ru">Орысша аудармасы (міндетті емес)</label><input type="text" id="f-ru" placeholder="зонт"></div>
+    <div class="f"><label for="f-ex">Мысал сөйлем, ағылшынша (міндетті емес)</label><input type="text" id="f-ex" lang="en" placeholder="I need an umbrella."></div>
+    <div class="f"><label for="f-exkk">Мысал сөйлемнің қазақшасы (міндетті емес)</label><input type="text" id="f-exkk" placeholder="Маған қолшатыр керек."></div>
+    <div class="two">
+      <div class="prev" id="f-prev" aria-hidden="true">📝</div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="f"><label for="f-pic">Сурет: эмодзи</label><input type="text" id="f-pic" placeholder="☂️" maxlength="8"></div>
+        <div class="f"><label for="f-img">немесе телефоннан фото</label><input type="file" id="f-img" accept="image/*"></div>
+      </div>
+    </div>
+    <p class="msg" id="f-msg" hidden></p>
+    <button class="big" type="submit">Сақтау</button>
+  </form>
+  <h2 class="sec" id="mine-h" hidden>Менің сөздерім</h2>
+  <ul class="mine" id="mine"></ul>
+</section>
+
+<!-- ============ Settings ============ -->
+<style>
+.set{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:6px 16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row label{flex:1;font-size:18px}
+.row small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.row input[type=checkbox]{width:28px;height:28px;accent-color:var(--sky);flex:none}
+.row select{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 10px;font-size:17px;max-width:55%}
+.danger{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.danger .plain{color:var(--again)}
+.confirm{background:var(--surface);border:1px solid var(--again);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.confirm p{margin:0}
+.confirm div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirm .yes{min-height:52px;border:0;border-radius:14px;background:var(--again);color:#fff;font-weight:700;font-size:17px}
+</style>
+<section id="v-settings" hidden>
+  <h2 class="sec" style="margin-top:6px">Баптаулар</h2>
+  <div class="set">
+    <div class="row"><label for="set-auto">Сөзді автоматты түрде оқу<small>Карточка ашылғанда дауыс өзі қосылады</small></label><input type="checkbox" id="set-auto"></div>
+    <div class="row"><label for="set-slow">Баяу оқу<small>Дауыс жайырақ сөйлейді</small></label><input type="checkbox" id="set-slow"></div>
+    <div class="row"><label for="set-perday">Күніне жаңа сөз саны</label><select id="set-perday"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option></select></div>
+    <div class="row"><label for="set-dir">Карточканың бағыты</label><select id="set-dir"><option value="en2kk">Ағылшынша → қазақша</option><option value="kk2en">Қазақша → ағылшынша</option></select></div>
+  </div>
+  <div class="danger">
+    <button class="plain" id="reset">Барлық нәтижені өшіру</button>
+    <div class="confirm" id="reset-confirm" hidden>
+      <p>Жатталған сөздердің барлық нәтижесі өшеді. Өзіңіз қосқан сөздер сақталады. Жалғастырасыз ба?</p>
+      <div><button class="yes" id="reset-yes">Иә, өшіру</button><button class="plain" id="reset-no">Жоқ</button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var MIN = 60000, DAY = 86400000;
+  var KEY = 'soz-qorzhyny-v1';
+
+  /* ---------- Decks: [english, оқылуы, қазақша, по-русски, picture, example, example in Kazakh] ---------- */
+  var DECKS = [
+    { id: 'journey', name: 'Journey to Arailym', pic: '🧳', cards: [
+      /* Өзім туралы · About me */
+      ['Hello!', 'Һэлоу!', 'Сәлеметсіз бе!', 'Здравствуйте!', '👋', '', ''],
+      ['My name is Shynar.', 'Май нейм из Шынар.', 'Менің атым Шынар.', 'Меня зовут Шынар.', '🙋‍♀️', '', ''],
+      ['I am from Kazakhstan.', 'Ай әм фром Кәзакстан.', 'Мен Қазақстаннанмын.', 'Я из Казахстана.', '🇰🇿', '', ''],
+      ['I am flying to Vilnius.', 'Ай әм флайиң ту Вилниус.', 'Мен Вильнюске ұшып бара жатырмын.', 'Я лечу в Вильнюс.', '✈️', '', ''],
+      ['I am visiting my daughter.', 'Ай әм визитиң май дотер.', 'Мен қызыма қонаққа бара жатырмын.', 'Я еду в гости к дочери.', '👩‍👧', '', ''],
+      ['I am visiting my son.', 'Ай әм визитиң май сан.', 'Мен ұлыма қонаққа бара жатырмын.', 'Я еду в гости к сыну.', '👩‍👦', '', ''],
+      ['I speak Kazakh and Russian.', 'Ай спик Казак әнд Рашн.', 'Мен қазақша және орысша сөйлеймін.', 'Я говорю по-казахски и по-русски.', '🗣️', '', ''],
+      ["I don't speak English well.", 'Ай доунт спик Иңглиш уэл.', 'Мен ағылшынша жақсы сөйлемеймін.', 'Я плохо говорю по-английски.', '🤷‍♀️', '', ''],
+      /* Көмек сұрау · Asking for help */
+      ['Excuse me.', 'Икскьюз ми.', 'Кешіріңіз.', 'Извините.', '☝️', '', ''],
+      ['Can you help me, please?', 'Кән ю һелп ми, плиз?', 'Маған көмектесе аласыз ба?', 'Вы можете мне помочь?', '🆘', '', ''],
+      ['Do you speak Russian?', 'Ду ю спик Рашн?', 'Сіз орысша сөйлейсіз бе?', 'Вы говорите по-русски?', '💬', '', ''],
+      ["I don't understand.", 'Ай доунт андэстәнд.', 'Мен түсінбеймін.', 'Я не понимаю.', '😕', '', ''],
+      ['Please speak slowly.', 'Плиз спик слоули.', 'Өтінемін, баяу сөйлеңізші.', 'Пожалуйста, говорите медленно.', '🐢', '', ''],
+      ['Can you show me?', 'Кән ю шоу ми?', 'Маған көрсетіп жібересіз бе?', 'Можете показать?', '👉', '', ''],
+      ['Thank you very much.', 'Сәнк ю вери мач.', 'Көп рақмет.', 'Большое спасибо.', '🙏', '', ''],
+      ['Yes. / No.', 'Йес. / Ноу.', 'Иә. / Жоқ.', 'Да. / Нет.', '✅❌', '', ''],
+      /* Әуежайда · At the airport */
+      ['Where is check-in?', 'Уэр из чек-ин?', 'Тіркеу қай жерде?', 'Где регистрация?', '🛎️', '', ''],
+      ['Here is my passport.', 'Һиэр из май паспорт.', 'Міне, менің төлқұжатым.', 'Вот мой паспорт.', '🛂', '', ''],
+      ['I have one bag.', 'Ай һәв уан бәг.', 'Менде бір сөмке бар.', 'У меня одна сумка.', '👜', '', ''],
+      ['Here is my boarding pass.', 'Һиэр из май бордиң пас.', 'Міне, менің отырғызу талоным.', 'Вот мой посадочный талон.', '🎟️', '', ''],
+      ['Where is my gate?', 'Уэр из май гейт?', 'Менің отырғызу шығысым қайда?', 'Где мой выход на посадку?', '🚪', '', ''],
+      ['Is this the flight to Vilnius?', 'Из зис зе флайт ту Вилниус?', 'Бұл Вильнюске ұшатын рейс пе?', 'Это рейс в Вильнюс?', '🛫', '', ''],
+      ['I have a connecting flight.', 'Ай һәв э кэнектиң флайт.', 'Менің ауысып мінетін рейсім бар.', 'У меня пересадка.', '🔁', '', ''],
+      ['Where is the toilet?', 'Уэр из зе тойлет?', 'Әжетхана қайда?', 'Где туалет?', '🚻', '', ''],
+      ['Where can I get my luggage?', 'Уэр кән ай гет май лагидж?', 'Жүгімді қайдан аламын?', 'Где получить багаж?', '🧳', '', ''],
+      ['My bag is lost.', 'Май бәг из лост.', 'Менің сөмкем жоғалды.', 'Моя сумка потерялась.', '🔍', '', ''],
+      ['Where is the exit?', 'Уэр из зе эксит?', 'Шығатын жер қайда?', 'Где выход?', '🚶‍♀️', '', ''],
+      /* Паспорттық бақылауда · At passport control */
+      ['What is the purpose of your visit?', 'Уот из зе пөрпэс ов йор визит?', 'Сапарыңыздың мақсаты қандай?', 'Какова цель вашей поездки?', '❓', '', ''],
+      ['I am visiting my family.', 'Ай әм визитиң май фәмили.', 'Мен отбасыма қонаққа келдім.', 'Я приехала в гости к семье.', '👨‍👩‍👧', '', ''],
+      ['How long will you stay?', 'Һау лоң уил ю стей?', 'Қанша уақыт боласыз?', 'На сколько вы приехали?', '📅', '', ''],
+      ['Two weeks. / One month.', 'Ту уикс. / Уан манс.', 'Екі апта. / Бір ай.', 'Две недели. / Один месяц.', '🗓️', '', ''],
+      ['Where will you stay?', 'Уэр уил ю стей?', 'Қайда тұрасыз?', 'Где вы будете жить?', '🏠', '', ''],
+      ['With my family in Vilnius.', 'Уиз май фәмили ин Вилниус.', 'Вильнюсте, отбасымның үйінде.', 'У семьи в Вильнюсе.', '🏡', '', ''],
+      ['Do you have a return ticket?', 'Ду ю һәв э ритөрн тикет?', 'Қайтар билетіңіз бар ма?', 'У вас есть обратный билет?', '↩️', '', ''],
+      ['Yes, here it is.', 'Йес, һиэр ит из.', 'Иә, міне.', 'Да, вот он.', '🎫', '', ''],
+      /* Әуежайдағы жазулар · Airport signs */
+      ['Departures', 'Дипарчерз', 'Ұшып шығу', 'Вылет', '🛫', '', ''],
+      ['Check-in', 'Чек-ин', 'Тіркеу', 'Регистрация', '🛎️', '', ''],
+      ['Baggage drop', 'Бәгидж дроп', 'Жүк тапсыру', 'Сдача багажа', '🧳', '', ''],
+      ['Security', 'Сикьюрити', 'Қауіпсіздік тексерісі', 'Досмотр', '👮', '', ''],
+      ['Passport control', 'Паспорт кэнтроул', 'Паспорттық бақылау', 'Паспортный контроль', '🛂', '', ''],
+      ['All passports', 'Ол паспортс', 'Барлық паспорттар', 'Все паспорта', '🌍', '', ''],
+      ['Gate', 'Гейт', 'Отырғызу шығысы', 'Выход на посадку', '🚪', '', ''],
+      ['Boarding', 'Бордиң', 'Отырғызу', 'Посадка', '🎟️', '', ''],
+      ['On time', 'Он тайм', 'Уақытында', 'По расписанию', '✅', '', ''],
+      ['Delayed', 'Дилейд', 'Кешігуде', 'Задерживается', '⏰', '', ''],
+      ['Cancelled', 'Кәнселд', 'Рейс тоқтатылды', 'Отменён', '🚫', '', ''],
+      ['Gate closed', 'Гейт клоузд', 'Отырғызу аяқталды', 'Посадка окончена', '🔒', '', ''],
+      ['Transfer / Connecting flights', 'Трәнсфер / Кэнектиң флайтс', 'Транзит, басқа рейске ауысу', 'Пересадка', '🔁', '', ''],
+      ['Arrivals', 'Эрайвэлз', 'Ұшып келу', 'Прилёт', '🛬', '', ''],
+      ['Baggage claim', 'Бәгидж клейм', 'Жүкті алу', 'Выдача багажа', '🛄', '', ''],
+      ['Customs', 'Кастэмз', 'Кеден', 'Таможня', '🛃', '', ''],
+      ['Nothing to declare', 'Насиң ту диклэр', 'Декларациялайтын зат жоқ', 'Нечего декларировать', '🟢', '', ''],
+      ['Exit', 'Эксит', 'Шығу', 'Выход', '🏃', '', ''],
+      ['Entrance', 'Энтрэнс', 'Кіру', 'Вход', '↪️', '', ''],
+      ['No entry', 'Ноу энтри', 'Кіруге болмайды', 'Вход запрещён', '⛔', '', ''],
+      ['Toilets / WC', 'Тойлетс', 'Әжетхана', 'Туалет', '🚻', '', ''],
+      ['Information', 'Информейшн', 'Анықтама бюросы', 'Справочная', 'ℹ️', '', ''],
+      ['Push / Pull', 'Пуш / Пул', 'Итеріңіз / Тартыңыз', 'От себя / На себя', '↔️', '', '']
+    ] },
+    { id: 'greet', name: 'Сәлемдесу', pic: '👋', cards: [
+      ['Hello', 'һэлоу', 'Сәлеметсіз бе', 'Здравствуйте', '👋', 'Hello, my name is Shynar.', 'Сәлеметсіз бе, менің атым Шынар.'],
+      ['Good morning', 'гуд морниң', 'Қайырлы таң', 'Доброе утро', '🌅', 'Good morning, how are you?', 'Қайырлы таң, қалыңыз қалай?'],
+      ['Good evening', 'гуд ивниң', 'Қайырлы кеш', 'Добрый вечер', '🌆', 'Good evening, everyone.', 'Баршаңызға қайырлы кеш.'],
+      ['Good night', 'гуд найт', 'Қайырлы түн', 'Спокойной ночи', '🌙', 'Good night, see you tomorrow.', 'Қайырлы түн, ертең көрісеміз.'],
+      ['Goodbye', 'гудбай', 'Сау болыңыз', 'До свидания', '🙋', 'Goodbye, see you later.', 'Сау болыңыз, көріскенше.'],
+      ['Thank you', 'сәнк ю', 'Рақмет', 'Спасибо', '🙏', 'Thank you very much.', 'Көп рақмет.'],
+      ['Please', 'плиз', 'Өтінемін', 'Пожалуйста', '🤲', 'Water, please.', 'Су беріңізші.'],
+      ['Sorry', 'сори', 'Кешіріңіз', 'Простите', '😔', "Sorry, I don't understand.", 'Кешіріңіз, мен түсінбеймін.'],
+      ['Yes', 'йес', 'Иә', 'Да', '✅', 'Yes, please.', 'Иә, рақмет.'],
+      ['No', 'ноу', 'Жоқ', 'Нет', '❌', 'No, thank you.', 'Жоқ, рақмет.'],
+      ['How are you?', 'һау ар ю', 'Қалыңыз қалай?', 'Как дела?', '😊', 'I am fine, thank you.', 'Жақсымын, рақмет.'],
+      ['Nice to meet you', 'найс ту мит ю', 'Танысқаныма қуаныштымын', 'Приятно познакомиться', '🤝', 'Nice to meet you, too.', 'Мен де танысқаныма қуаныштымын.']
+    ] },
+    { id: 'family', name: 'Отбасы', pic: '👨‍👩‍👧', cards: [
+      ['family', 'фәмили', 'отбасы', 'семья', '👨‍👩‍👧‍👦', 'This is my family.', 'Бұл менің отбасым.'],
+      ['mother', 'мазер', 'ана', 'мама', '👩', 'My mother is at home.', 'Анам үйде.'],
+      ['father', 'фазер', 'әке', 'папа', '👨', 'My father is a doctor.', 'Әкем — дәрігер.'],
+      ['daughter', 'дотер', 'қыз', 'дочь', '👧', 'She is my daughter.', 'Ол — менің қызым.'],
+      ['son', 'сан', 'ұл', 'сын', '👦', 'He is my son.', 'Ол — менің ұлым.'],
+      ['sister', 'систер', 'әпке, сіңлі', 'сестра', '👭', 'This is my sister.', 'Бұл менің әпкем.'],
+      ['brother', 'бразер', 'аға, іні', 'брат', '👬', 'I have one brother.', 'Менің бір ағам бар.'],
+      ['grandmother', 'грәнмазер', 'әже', 'бабушка', '👵', 'My grandmother makes tea.', 'Әжем шай дайындайды.'],
+      ['grandfather', 'грәнфазер', 'ата', 'дедушка', '👴', 'My grandfather is at home.', 'Атам үйде.'],
+      ['husband', 'һазбэнд', 'күйеу', 'муж', '🤵', 'This is my husband.', 'Бұл менің күйеуім.'],
+      ['aunt', 'ант', 'тәте, апай', 'тётя', '👩‍🦱', 'She is my aunt.', 'Ол — менің тәтем.'],
+      ['children', 'чилдрэн', 'балалар', 'дети', '🧒', 'I have two children.', 'Менің екі балам бар.']
+    ] },
+    { id: 'food', name: 'Тамақ пен сусын', pic: '🍎', cards: [
+      ['water', 'уотер', 'су', 'вода', '💧', 'Water, please.', 'Су беріңізші.'],
+      ['tea', 'ти', 'шай', 'чай', '🍵', 'I like tea with milk.', 'Мен сүт қосқан шайды жақсы көремін.'],
+      ['coffee', 'кофи', 'кофе', 'кофе', '☕', 'Coffee, please.', 'Кофе беріңізші.'],
+      ['milk', 'милк', 'сүт', 'молоко', '🥛', 'I drink milk.', 'Мен сүт ішемін.'],
+      ['bread', 'бред', 'нан', 'хлеб', '🍞', 'I would like some bread.', 'Маған нан керек еді.'],
+      ['apple', 'әпл', 'алма', 'яблоко', '🍎', 'I like apples.', 'Мен алманы жақсы көремін.'],
+      ['meat', 'мит', 'ет', 'мясо', '🥩', 'I like meat.', 'Мен етті жақсы көремін.'],
+      ['chicken', 'чикен', 'тауық еті', 'курица', '🍗', 'Chicken, please.', 'Тауық етін беріңізші.'],
+      ['fish', 'фиш', 'балық', 'рыба', '🐟', "I don't like fish.", 'Мен балықты ұнатпаймын.'],
+      ['egg', 'эг', 'жұмыртқа', 'яйцо', '🥚', 'I eat an egg for breakfast.', 'Мен таңғы асқа жұмыртқа жеймін.'],
+      ['cheese', 'чиз', 'ірімшік', 'сыр', '🧀', 'Bread and cheese, please.', 'Нан мен ірімшік беріңізші.'],
+      ['rice', 'райс', 'күріш', 'рис', '🍚', 'Chicken with rice, please.', 'Күріш қосылған тауық етін беріңізші.'],
+      ['soup', 'суп', 'сорпа', 'суп', '🍲', 'The soup is hot.', 'Сорпа ыстық.'],
+      ['salt', 'солт', 'тұз', 'соль', '🧂', 'Can I have some salt?', 'Тұз бересіз бе?'],
+      ['sugar', 'шугер', 'қант', 'сахар', '🍬', 'Tea without sugar, please.', 'Қантсыз шай беріңізші.'],
+      ['cake', 'кейк', 'торт', 'торт', '🍰', 'The cake is delicious.', 'Торт өте дәмді.']
+    ] },
+    { id: 'air', name: 'Әуежай', pic: '✈️', cards: [
+      ['airport', 'эрпорт', 'әуежай', 'аэропорт', '🛬', 'I am at the airport.', 'Мен әуежайдамын.'],
+      ['passport', 'паспорт', 'төлқұжат', 'паспорт', '🛂', 'Here is my passport.', 'Міне, менің төлқұжатым.'],
+      ['ticket', 'тикет', 'билет', 'билет', '🎫', 'Here is my ticket.', 'Міне, менің билетім.'],
+      ['flight', 'флайт', 'рейс', 'рейс', '✈️', 'My flight is delayed.', 'Менің рейсім кешігіп жатыр.'],
+      ['gate', 'гейт', 'отырғызу шығысы', 'выход на посадку', '🛫', 'Where is my gate?', 'Менің отырғызу шығысым қайда?'],
+      ['luggage', 'лагидж', 'жүк', 'багаж', '🧳', 'Where can I get my luggage?', 'Жүгімді қайдан аламын?'],
+      ['exit', 'эксит', 'шығу', 'выход', '🚪', 'Where is the exit?', 'Шығатын жер қайда?'],
+      ['toilet', 'тойлет', 'әжетхана', 'туалет', '🚻', 'Where is the toilet?', 'Әжетхана қайда?'],
+      ['delayed', 'дилейд', 'кешігуде', 'задерживается', '⏰', 'The flight is delayed.', 'Рейс кешігіп жатыр.'],
+      ['cancelled', 'кәнсэлд', 'рейс жойылды', 'отменён', '🚫', 'My flight is cancelled.', 'Менің рейсім жойылды.'],
+      ['seat', 'сит', 'орын', 'место', '💺', 'Where is my seat?', 'Менің орным қайда?'],
+      ['help', 'һелп', 'көмек', 'помощь', '🆘', 'Can you help me, please?', 'Маған көмектесе аласыз ба?'],
+      ['customs', 'кастэмз', 'кеден', 'таможня', '🛃', 'Nothing to declare.', 'Декларациялайтын зат жоқ.'],
+      ['information', 'информейшн', 'анықтама', 'справочная', 'ℹ️', 'Where is information?', 'Анықтама бюросы қайда?']
+    ] },
+    { id: 'num', name: 'Сандар', pic: '🔢', cards: [
+      ['one', 'уан', 'бір', 'один', '1️⃣', 'One ticket, please.', 'Бір билет беріңізші.'],
+      ['two', 'ту', 'екі', 'два', '2️⃣', 'I have two bags.', 'Менің екі сөмкем бар.'],
+      ['three', 'сри', 'үш', 'три', '3️⃣', 'Three apples, please.', 'Үш алма беріңізші.'],
+      ['four', 'фор', 'төрт', 'четыре', '4️⃣', 'Gate four.', 'Төртінші шығыс.'],
+      ['five', 'файв', 'бес', 'пять', '5️⃣', 'Five minutes, please.', 'Бес минут күте тұрыңызшы.'],
+      ['six', 'сикс', 'алты', 'шесть', '6️⃣', 'Seat six.', 'Алтыншы орын.'],
+      ['seven', 'севэн', 'жеті', 'семь', '7️⃣', 'Seven days.', 'Жеті күн.'],
+      ['eight', 'эйт', 'сегіз', 'восемь', '8️⃣', "Eight o'clock.", 'Сағат сегіз.'],
+      ['nine', 'найн', 'тоғыз', 'девять', '9️⃣', 'Nine euros.', 'Тоғыз еуро.'],
+      ['ten', 'тен', 'он', 'десять', '🔟', 'Ten minutes.', 'Он минут.']
+    ] }
+  ];
+  var BUILT = DECKS.map(function (d) {
+    return { id: d.id, name: d.name, pic: d.pic, cards: d.cards.map(function (c) {
+      return { id: d.id + ':' + c[0].toLowerCase(), en: c[0], pron: c[1], kk: c[2], ru: c[3], pic: c[4], exEn: c[5], exKk: c[6] };
+    }) };
+  });
+
+  /* ---------- Saved state (this phone only) ---------- */
+  var S = { p: {}, custom: [], set: { slow: false, auto: true, perDay: 10, dir: 'en2kk' }, day: { d: '', newDone: 0, done: 0 }, streak: { last: '', n: 0 }, draft: {} };
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && typeof o === 'object') {
+        if (o.p) S.p = o.p;
+        if (Array.isArray(o.custom)) S.custom = o.custom;
+        if (o.set) for (var k in S.set) if (k in o.set) S.set[k] = o.set[k];
+        if (o.day) S.day = o.day;
+        if (o.streak) S.streak = o.streak;
+        if (o.draft) S.draft = o.draft;
+      }
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function ymd(t) { var d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function endOfToday() { var d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); }
+  function rollDay() { var t = ymd(Date.now()); if (S.day.d !== t) S.day = { d: t, newDone: 0, done: 0 }; }
+
+  function decks() {
+    var list = BUILT.slice();
+    if (S.custom.length) list.push({ id: 'my', name: 'Менің сөздерім', pic: '📝', cards: S.custom });
+    return list;
+  }
+  function isDue(p) { return !!p && (p.s === 'learn' || p.due <= endOfToday()); }
+  function counts(cards) {
+    var c = { n: 0, d: 0, l: 0 };
+    cards.forEach(function (x) { var p = S.p[x.id]; if (!p) c.n++; else if (isDue(p)) c.d++; else c.l++; });
+    return c;
+  }
+
+  /* ---------- Spaced repetition (a simplified Anki / SM-2) ---------- */
+  function nextState(p, q, now) {
+    var o = p ? { s: p.s, ivl: p.ivl, ease: p.ease, step: p.step, due: p.due } : { s: 'new', ivl: 0, ease: 2.5, step: 0, due: 0 };
+    if (o.s !== 'rev') {
+      if (q === 0) { o.s = 'learn'; o.step = 0; o.due = now + MIN; }
+      else if (q === 1) { o.s = 'learn'; o.due = now + 6 * MIN; }
+      else if (q === 2) {
+        if (o.s === 'learn' && o.step >= 1) { o.s = 'rev'; o.ivl = Math.max(1, o.ivl || 1); o.due = now + o.ivl * DAY; }
+        else { o.s = 'learn'; o.step = 1; o.due = now + 10 * MIN; }
+      } else { o.s = 'rev'; o.ivl = Math.max(4, o.ivl || 4); o.due = now + o.ivl * DAY; }
+    } else if (q === 0) {
+      o.ease = Math.max(1.3, o.ease - 0.2); o.ivl = Math.max(1, Math.round(o.ivl * 0.5)); o.s = 'learn'; o.step = 1; o.due = now + 10 * MIN;
+    } else {
+      if (q === 1) { o.ease = Math.max(1.3, o.ease - 0.15); o.ivl = Math.max(o.ivl + 1, Math.round(o.ivl * 1.2)); }
+      else if (q === 2) { o.ivl = Math.max(o.ivl + 1, Math.round(o.ivl * o.ease)); }
+      else { o.ease = o.ease + 0.15; o.ivl = Math.max(o.ivl + 1, Math.round(o.ivl * o.ease * 1.3)); }
+      o.due = now + o.ivl * DAY;
+    }
+    return o;
+  }
+  function gap(ms) {
+    var m = Math.round(ms / MIN);
+    if (m < 60) return m + ' мин';
+    var d = Math.round(ms / DAY);
+    if (d < 30) return d + ' күн';
+    if (d < 365) return Math.round(d / 30) + ' ай';
+    return String(Math.round(d / 36.5) / 10) + ' жыл';
+  }
+
+  /* ---------- Voice ---------- */
+  var voices = [], seq = 0, ttsP = null;
+  try { if (window.claude && typeof window.claude.use === 'function') ttsP = window.claude.use('tts').catch(function () { return null; }); } catch (e) {}
+  function readVoices() { try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
+  if (window.speechSynthesis) { readVoices(); try { window.speechSynthesis.addEventListener('voiceschanged', readVoices); } catch (e) {} }
+  function pickVoice() {
+    var v = voices.filter(function (x) { return /^en[-_]/i.test(x.lang); });
+    return v.filter(function (x) { return /US/i.test(x.lang); })[0] || v[0] || null;
+  }
+  function noVoice() { $('novoice').hidden = false; }
+  function claudeSay(text) {
+    if (!ttsP) { noVoice(); return; }
+    Promise.race([ttsP, new Promise(function (r) { setTimeout(function () { r(null); }, 4000); })]).then(function (t) {
+      if (!t) { noVoice(); return; }
+      return t.speak(text, { rate: S.set.slow ? 0.75 : 0.95, language: 'en' });
+    }).catch(function (e) { if (!e || (e.code !== 'viewer_stopped' && e.code !== 'replaced')) noVoice(); });
+  }
+  function speak(text) {
+    if (!text) return;
+    var my = ++seq, started = false, dead = false, ss = window.speechSynthesis;
+    $('novoice').hidden = true;
+    if (window.AndroidTTS) { /* inside the Android app: the phone's own text-to-speech */
+      var ok = false;
+      try { ok = window.AndroidTTS.speak(String(text), S.set.slow ? 0.65 : 0.9); } catch (e) {}
+      if (!ok) noVoice();
+      return;
+    }
+    if (!ss || typeof window.SpeechSynthesisUtterance === 'undefined') { claudeSay(text); return; }
+    try {
+      ss.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = S.set.slow ? 0.65 : 0.9;
+      var v = pickVoice(); if (v) u.voice = v;
+      u.onstart = u.onend = function () { started = true; };
+      u.onerror = function (ev) {
+        if (started || dead || my !== seq) return;
+        if (ev && (ev.error === 'interrupted' || ev.error === 'canceled')) return;
+        dead = true; claudeSay(text);
+      };
+      ss.speak(u);
+      setTimeout(function () {
+        if (started || dead || my !== seq) return;
+        dead = true; try { ss.cancel(); } catch (e) {}
+        claudeSay(text);
+      }, 3000);
+    } catch (e) { claudeSay(text); }
+  }
+  function hush() {
+    seq++;
+    try { window.AndroidTTS && window.AndroidTTS.stop(); } catch (e) {}
+    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  /* ---------- Views ---------- */
+  var V = 'home', Q = null;
+  function show(v) {
+    V = v;
+    ['home', 'study', 'add', 'settings'].forEach(function (n) { $('v-' + n).hidden = n !== v; });
+    $('back').hidden = v === 'home';
+    $('open-settings').hidden = v !== 'home';
+    if (v !== 'study') hush();
+    if (v === 'home') drawHome();
+    if (v === 'add') drawMine();
+    if (v === 'settings') drawSettings();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function putPic(box, card) {
+    box.textContent = '';
+    if (card.img) { var im = new Image(); im.alt = ''; im.src = card.img; box.appendChild(im); }
+    else box.textContent = card.pic || '📝';
+  }
+
+  function drawHome() {
+    rollDay();
+    var all = decks(), cards = [];
+    all.forEach(function (d) { cards = cards.concat(d.cards); });
+    var c = counts(cards), room = Math.max(0, S.set.perDay - S.day.newDone), fresh = Math.min(c.n, room), total = c.d + fresh;
+    $('t-total').textContent = total;
+    var btn = $('start-all');
+    btn.hidden = false;
+    if (total > 0) { $('t-sub').textContent = 'Жаңа сөз: ' + fresh + ' · Қайталау: ' + c.d; btn.textContent = 'Бастау'; btn.dataset.extra = '0'; }
+    else if (c.n > 0) { $('t-sub').textContent = 'Бүгінгі сабақ аяқталды. Қаласаңыз, тағы үйреніңіз.'; btn.textContent = 'Тағы 5 жаңа сөз'; btn.dataset.extra = '5'; }
+    else { $('t-sub').textContent = 'Бүгінге бәрі қайталанды. Ертең қайта келіңіз.'; btn.hidden = true; }
+    var st = $('streak'), t = ymd(Date.now());
+    if (S.streak.n > 0 && (S.streak.last === t || S.streak.last === ymd(Date.now() - DAY))) { st.hidden = false; st.textContent = 'Қатарынан ' + S.streak.n + ' күн оқып жатырсыз'; }
+    else st.hidden = true;
+
+    var ul = $('decks'); ul.textContent = '';
+    all.forEach(function (d) {
+      var k = counts(d.cards), li = el('li'), b = el('button', 'deck');
+      b.type = 'button'; b.dataset.deck = d.id;
+      b.appendChild(el('span', 'deck-pic', d.pic));
+      var main = el('span', 'deck-main'); main.appendChild(el('span', 'deck-name', d.name));
+      var chips = el('span', 'chips');
+      chips.appendChild(el('span', 'chip' + (k.n ? ' on-new' : ''), 'жаңа ' + k.n));
+      chips.appendChild(el('span', 'chip' + (k.d ? ' on-due' : ''), 'қайталау ' + k.d));
+      chips.appendChild(el('span', 'chip' + (k.l ? ' on-ok' : ''), 'жатталды ' + k.l));
+      main.appendChild(chips); b.appendChild(main); b.appendChild(el('span', 'deck-go', '›'));
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+
+  /* ---------- Study session ---------- */
+  function start(deckId, extra) {
+    rollDay();
+    var all = decks(), cards = [], name = 'Барлық топтама';
+    all.forEach(function (d) { if (!deckId || d.id === deckId) { cards = cards.concat(d.cards); if (deckId) name = d.name; } });
+    var due = cards.filter(function (c) { return isDue(S.p[c.id]); }).sort(function (a, b) { return S.p[a.id].due - S.p[b.id].due; });
+    var unseen = cards.filter(function (c) { return !S.p[c.id]; });
+    var fresh = unseen.slice(0, Math.max(0, S.set.perDay - S.day.newDone) + (extra || 0));
+    Q = { deck: deckId || null, name: name, queue: due.concat(fresh), cur: null, open: false };
+    show('study');
+    next();
+  }
+  function next() {
+    if (!Q.queue.length) { finish(); return; }
+    Q.cur = Q.queue.shift(); Q.open = false;
+    drawCard();
+    if (S.set.auto && S.set.dir === 'en2kk') speak(Q.cur.en);
+  }
+  function drawCard() {
+    var c = Q.cur, en2kk = S.set.dir === 'en2kk';
+    $('study-card').hidden = false; $('done').hidden = true;
+    $('p-deck').textContent = Q.name;
+    $('p-left').textContent = 'Қалды: ' + (Q.queue.length + 1);
+    putPic($('pic'), c);
+    var w = $('word'); w.textContent = en2kk ? c.en : c.kk; w.className = 'word' + (en2kk ? '' : ' kk');
+    $('say-word').hidden = !en2kk;
+    $('answer').hidden = true; $('show').hidden = false; $('rates').hidden = true; $('novoice').hidden = true;
+  }
+  function reveal() {
+    var c = Q.cur, en2kk = S.set.dir === 'en2kk', now = Date.now(), p = S.p[c.id];
+    Q.open = true;
+    var m = $('a-main'); m.textContent = en2kk ? c.kk : c.en; m.className = 'a-main' + (en2kk ? '' : ' en');
+    var rows = $('rows'); rows.textContent = '';
+    function row(label, value, cls) { if (!value) return; rows.appendChild(el('dt', '', label)); rows.appendChild(el('dd', cls || '', value)); }
+    row('Оқылуы', c.pron, 'pron');
+    row('Орысша', c.ru);
+    $('ex').hidden = !c.exEn;
+    $('ex-en').textContent = c.exEn || ''; $('ex-kk').textContent = c.exKk || ''; $('ex-kk').hidden = !c.exKk;
+    $('say-word').hidden = false;
+    for (var q = 0; q < 4; q++) $('i' + q).textContent = gap(nextState(p, q, now).due - now);
+    $('answer').hidden = false; $('show').hidden = true; $('rates').hidden = false;
+    if (S.set.auto && !en2kk) speak(c.en);
+  }
+  function rate(q) {
+    if (!Q || !Q.cur || !Q.open) return;
+    var c = Q.cur, now = Date.now(), old = S.p[c.id], nw = nextState(old, q, now);
+    S.p[c.id] = nw;
+    rollDay();
+    if (!old) S.day.newDone++;
+    S.day.done++;
+    var t = ymd(now);
+    if (S.streak.last !== t) { S.streak.n = S.streak.last === ymd(now - DAY) ? S.streak.n + 1 : 1; S.streak.last = t; }
+    if (nw.s === 'learn') Q.queue.splice(Math.min(3, Q.queue.length), 0, c);
+    save();
+    next();
+  }
+  function finish() {
+    hush();
+    $('study-card').hidden = true; $('done').hidden = false;
+    var cards = [];
+    decks().forEach(function (d) { if (!Q.deck || d.id === Q.deck) cards = cards.concat(d.cards); });
+    var left = cards.filter(function (c) { return !S.p[c.id]; }).length;
+    $('done-text').textContent = S.day.done > 0
+      ? 'Бүгін ' + S.day.done + ' карточка қайталадыңыз. Ертең қайта келіңіз, сонда сөздер есте жақсы сақталады.'
+      : 'Бұл топтамада бүгін қайталайтын карточка жоқ.';
+    $('more').hidden = left === 0;
+    $('more').textContent = 'Тағы ' + Math.min(5, left) + ' жаңа сөз үйрену';
+  }
+
+  /* ---------- Your own words ---------- */
+  var FIELDS = ['f-en', 'f-pron', 'f-kk', 'f-ru', 'f-ex', 'f-exkk', 'f-pic'], photo = '';
+  function drawPrev() {
+    var box = $('f-prev'); box.textContent = '';
+    if (photo) { var im = new Image(); im.alt = ''; im.src = photo; box.appendChild(im); }
+    else box.textContent = $('f-pic').value.trim() || '📝';
+  }
+  function drawMine() {
+    FIELDS.forEach(function (id) { if (S.draft[id] != null && !$(id).value) $(id).value = S.draft[id]; });
+    drawPrev();
+    var ul = $('mine'); ul.textContent = '';
+    $('mine-h').hidden = !S.custom.length;
+    S.custom.forEach(function (c) {
+      var li = el('li'), pic = el('span', 'm-pic'); putPic(pic, c);
+      var txt = el('span', 'm-txt'); txt.appendChild(el('b', '', c.en)); txt.appendChild(el('span', '', c.kk));
+      var del = el('button', 'del', 'Өшіру'); del.type = 'button'; del.dataset.del = c.id;
+      li.appendChild(pic); li.appendChild(txt); li.appendChild(del); ul.appendChild(li);
+    });
+  }
+  function msg(text, kind) { var m = $('f-msg'); m.hidden = !text; m.textContent = text || ''; m.className = 'msg ' + (kind || ''); }
+  function loadPhoto(file) {
+    if (!file) { photo = ''; drawPrev(); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        try {
+          var max = 360, k = Math.min(1, max / Math.max(im.width, im.height));
+          var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k));
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+          photo = cv.toDataURL('image/jpeg', 0.72);
+        } catch (e) { photo = ''; msg('Фотоны оқу мүмкін болмады. Басқа суретті таңдаңыз.', 'err'); }
+        drawPrev();
+      };
+      im.onerror = function () { photo = ''; msg('Фотоны оқу мүмкін болмады. Басқа суретті таңдаңыз.', 'err'); drawPrev(); };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+  function addWord(ev) {
+    ev.preventDefault();
+    var en = $('f-en').value.trim(), kk = $('f-kk').value.trim();
+    if (!en || !kk) { msg('Ағылшынша сөзді және қазақша аудармасын жазыңыз.', 'err'); return; }
+    S.custom.push({ id: 'my:' + Date.now().toString(36), en: en, pron: $('f-pron').value.trim(), kk: kk, ru: $('f-ru').value.trim(),
+      pic: $('f-pic').value.trim() || '📝', img: photo || '', exEn: $('f-ex').value.trim(), exKk: $('f-exkk').value.trim() });
+    S.draft = {}; photo = '';
+    FIELDS.forEach(function (id) { $(id).value = ''; });
+    try { $('f-img').value = ''; } catch (e) {}
+    save(); drawMine();
+    msg('Сақталды. Сөз «Менің сөздерім» топтамасына қосылды.', 'ok');
+  }
+
+  /* ---------- Settings ---------- */
+  function drawSettings() {
+    $('set-auto').checked = !!S.set.auto; $('set-slow').checked = !!S.set.slow;
+    $('set-perday').value = String(S.set.perDay); $('set-dir').value = S.set.dir;
+    $('reset-confirm').hidden = true;
+  }
+
+  /* ---------- Wiring ---------- */
+  var booted = false;
+  function boot(d) {
+    if (booted) return; booted = true;
+    load();
+    $('back').addEventListener('click', function () { show('home'); });
+    $('open-settings').addEventListener('click', function () { show('settings'); });
+    $('open-add').addEventListener('click', function () { msg(''); show('add'); });
+    $('start-all').addEventListener('click', function () { start(null, Number(this.dataset.extra) || 0); });
+    $('decks').addEventListener('click', function (e) { var b = e.target.closest('[data-deck]'); if (b) start(b.dataset.deck, 0); });
+    $('show').addEventListener('click', reveal);
+    $('rates').addEventListener('click', function (e) { var b = e.target.closest('[data-q]'); if (b) rate(Number(b.dataset.q)); });
+    $('say-word').addEventListener('click', function () { if (Q && Q.cur) speak(Q.cur.en); });
+    $('say-ex').addEventListener('click', function () { if (Q && Q.cur) speak(Q.cur.exEn); });
+    $('more').addEventListener('click', function () { start(Q ? Q.deck : null, 5); });
+    $('go-home').addEventListener('click', function () { show('home'); });
+    $('add-form').addEventListener('submit', addWord);
+    $('add-form').addEventListener('input', function (e) {
+      var id = e.target.id;
+      if (FIELDS.indexOf(id) >= 0) { S.draft[id] = e.target.value; save(); if (id === 'f-pic') drawPrev(); msg(''); }
+    });
+    $('f-img').addEventListener('change', function () { loadPhoto(this.files && this.files[0]); });
+    $('mine').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-del]'); if (!b) return;
+      S.custom = S.custom.filter(function (c) { return c.id !== b.dataset.del; });
+      delete S.p[b.dataset.del]; save(); drawMine();
+    });
+    $('set-auto').addEventListener('change', function () { S.set.auto = this.checked; save(); });
+    $('set-slow').addEventListener('change', function () { S.set.slow = this.checked; save(); });
+    $('set-perday').addEventListener('change', function () { S.set.perDay = Number(this.value) || 10; save(); });
+    $('set-dir').addEventListener('change', function () { S.set.dir = this.value === 'kk2en' ? 'kk2en' : 'en2kk'; save(); });
+    $('reset').addEventListener('click', function () { $('reset-confirm').hidden = false; });
+    $('reset-no').addEventListener('click', function () { $('reset-confirm').hidden = true; });
+    $('reset-yes').addEventListener('click', function () {
+      S.p = {}; S.day = { d: '', newDone: 0, done: 0 }; S.streak = { last: '', n: 0 }; save(); show('home');
+    });
+    show(d && (d.view === 'add' || d.view === 'settings') ? d.view : 'home');
+  }
+  var hot = window.claude && window.claude.hot;
+  try { if (hot && hot.snapshot) hot.snapshot(function () { return { view: V }; }); } catch (e) {}
+  if (hot && hot.ready) { try { hot.ready(boot); } catch (e) { boot({}); } setTimeout(function () { boot({}); }, 1500); }
+  else boot((hot && hot.data) || {});
+
+  /* hooks for the Android app: the phone's Back button, and "no voice" reported by the phone */
+  window.__sozBack = function () { if (V !== 'home') { show('home'); return true; } return false; };
+  window.__sozNoVoice = noVoice;
+  /* exposed for a quick self-test only */
+  window.__soz = { nextState: nextState, gap: gap };
+})();
+</script>
+</body>
+</html>
